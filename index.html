@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>كويز الاتصالات - علي عبدمسلم مهدي</title>
+    <title>كويز الاتصالات الشامل - علي عبدمسلم مهدي</title>
     
     <!-- الأيقونات والروابط الخاصة بالمنصات المختلفة -->
     <link rel="icon" type="image/png" sizes="32x32" href="https://cdn-icons-png.flaticon.com/512/1085/1085004.png">
@@ -33,6 +33,7 @@
             font-family: 'Tajawal', sans-serif;
             background-color: var(--bg-dark);
             color: #f4f4f5;
+            -webkit-font-smoothing: antialiased;
         }
         .english-text {
             font-family: 'Inter', sans-serif;
@@ -48,10 +49,10 @@
         .glass-effect {
             background: rgba(24, 24, 27, 0.8);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
         /* Hide scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
         
@@ -63,105 +64,101 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        #toast-container {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1000;
+        /* لضمان كسر الكلمات الطويلة في الهواتف */
+        .break-words {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
     </style>
 </head>
 <body class="min-h-screen">
 
-    <div id="toast-container"></div>
-
     <!-- Navbar -->
-    <nav class="sticky top-0 z-50 glass-effect border-b border-zinc-800 px-4 py-3">
+    <nav class="sticky top-0 z-50 glass-effect px-4 py-3">
         <div class="max-w-6xl mx-auto flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <div class="bg-blue-600 p-1.5 rounded-lg shadow-lg shadow-blue-500/20">
-                    <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Logo" class="w-7 h-7">
+            <div class="flex items-center gap-2 md:gap-3">
+                <div class="bg-blue-600 p-1 rounded-lg shadow-lg shadow-blue-500/20">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Logo" class="w-6 h-6 md:w-7 md:h-7">
                 </div>
                 <div>
-                    <h1 class="font-black text-lg leading-none">كويز الاتصالات</h1>
-                    <span class="text-[10px] text-zinc-400">Dr. Mohammed A Hayil</span>
+                    <h1 class="font-black text-sm md:text-lg leading-none">كويز الاتصالات</h1>
+                    <span class="text-[9px] md:text-[10px] text-zinc-400">Dr. Mohammed A Hayil</span>
                 </div>
+            </div>
+            <div class="text-[10px] md:text-xs font-bold text-zinc-500 bg-zinc-800/50 px-3 py-1 rounded-full border border-zinc-700">
+                <span id="quiz-progress" class="text-blue-400">0/30</span> سؤال
             </div>
         </div>
     </nav>
 
     <!-- Hero / Attribution -->
-    <section class="max-w-4xl mx-auto px-4 pt-12 pb-8 text-center">
-        <div class="inline-block px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold mb-6">
+    <section class="max-w-4xl mx-auto px-4 pt-10 pb-6 text-center">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] md:text-xs font-bold mb-6">
             مطور الموقع والفكرة: الطالب علي عبدمسلم مهدي
         </div>
         <div class="mb-6 flex justify-center">
-             <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Main Icon" class="w-20 h-20 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+             <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Main Icon" class="w-16 h-16 md:w-20 md:h-20 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
         </div>
-        <h2 class="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">
+        <!-- تم تعديل أحجام الخطوط هنا لتكون متجاوبة بالكامل -->
+        <h2 class="text-2xl sm:text-3xl md:text-5xl font-black mb-4 leading-tight bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent break-words">
             أساسيات هندسة الاتصالات
         </h2>
-        <p class="text-zinc-400 max-w-2xl mx-auto text-sm md:text-base">
-            اختبار تفاعلي شامل مبني على محاضرات الدكتور محمد عبدالجبار. اختبر معلوماتك في أنواع الإشارات، متسلسلة فورير، وقوانين الطاقة.
+        <p class="text-zinc-400 max-w-2xl mx-auto text-xs md:text-base px-2">
+            اختبار تفاعلي شامل مبني على محاضرات الدكتور محمد عبدالجبار. اختبر معلوماتك في 30 سؤالاً تغطي كافة القوانين.
         </p>
     </section>
 
     <!-- Main Content -->
     <main class="max-w-4xl mx-auto px-4 pb-20">
         <!-- Quiz App -->
-        <div id="quiz-container" class="space-y-8">
+        <div id="quiz-container" class="space-y-6 md:space-y-8">
             <!-- Questions injected here -->
         </div>
 
         <div class="mt-12 flex flex-col items-center">
-            <button id="submit-btn" onclick="calculateScore()" class="w-full md:w-auto bg-blue-600 hover:bg-blue-500 text-white font-black py-5 px-16 rounded-2xl shadow-2xl shadow-blue-900/20 transition-all hover:scale-[1.02] active:scale-95 text-xl">
-                إنهاء الاختبار وعرض النتيجة
+            <button id="submit-btn" onclick="calculateScore()" class="w-full md:w-auto bg-blue-600 hover:bg-blue-500 text-white font-black py-4 md:py-5 px-10 md:px-16 rounded-2xl shadow-2xl shadow-blue-900/20 transition-all hover:scale-[1.02] active:scale-95 text-lg md:text-xl">
+                إنهاء الاختبار ورؤية النتيجة
             </button>
         </div>
     </main>
 
     <!-- Result Modal -->
-    <div id="result-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl">
-            <div class="w-20 h-20 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Success Icon" class="w-12 h-12">
+    <div id="result-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 md:p-8 max-w-md w-full text-center shadow-2xl">
+            <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Success Icon" class="w-10 h-10 md:w-12 md:h-12">
             </div>
-            <h2 class="text-2xl font-bold mb-2">نتيجتك النهائية</h2>
-            <div class="text-7xl font-black text-white mb-6" id="score-display">0/20</div>
-            <p id="result-message" class="text-zinc-400 mb-8 leading-relaxed"></p>
-            <button onclick="location.reload()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-500">إعادة المحاولة</button>
+            <h2 class="text-xl md:text-2xl font-bold mb-2">نتيجتك النهائية</h2>
+            <div class="text-6xl md:text-7xl font-black text-white mb-6" id="score-display">0/30</div>
+            <p id="result-message" class="text-zinc-400 text-sm md:text-base mb-8 leading-relaxed"></p>
+            <button onclick="location.reload()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-500 transition-all">إعادة المحاولة</button>
         </div>
     </div>
 
-    <!-- Firebase SDKs (Basic Auth remains for system stability) -->
+    <!-- Firebase SDKs (Minimal implementation for session stability) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-        // Global Platform Config
         const firebaseConfig = JSON.parse(__firebase_config);
-        
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
 
-        // --- Rule 3: Auth First ---
-        const init = async () => {
+        const initAuth = async () => {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
                     await signInAnonymously(auth);
                 }
-            } catch (err) {
-                console.error("Auth Error:", err);
-            }
+            } catch (err) { console.error("Auth status:", err); }
         };
 
-        init();
+        initAuth();
     </script>
 
     <script>
-        // Quiz Questions Data (Reference Ali's content)
+        // 30 Questions extracted from Dr. Mohammed's Summary
         const quizData = [
             { questionAr: "ما هو التعريف الرياضي لدالة الميل (Unit Ramp Function)؟", questionEn: "What is the mathematical definition of the Unit Ramp Function r(t)?", optionsAr: ["t عندما t >= 0", "1 عندما t >= 0", "t^2/2 عندما t >= 0", "0 دائماً"], optionsEn: ["t for t >= 0", "1 for t >= 0", "t^2/2 for t >= 0", "Always 0"], correct: 0 },
             { questionAr: "أي قانون يربط دالة النبضة (Impulse) بدالة الخطوة (Step)؟", questionEn: "Which formula relates the Impulse function to the Step function?", optionsAr: ["δ(t) = du(t)/dt", "δ(t) = ∫ u(t) dt", "δ(t) = u(t)^2", "δ(t) = r(t) + u(t)"], optionsEn: ["δ(t) = du(t)/dt", "δ(t) = ∫ u(t) dt", "δ(t) = u(t)^2", "δ(t) = r(t) + u(t)"], correct: 0 },
@@ -182,33 +179,49 @@
             { questionAr: "دالة النبضة المستطيلة يمكن التعبير عنها كـ:", questionEn: "The Rectangular Pulse can be expressed as:", optionsAr: ["u(t+0.5) - u(t-0.5)", "u(t) + u(t-1)", "u(t) * u(t-1)", "u(t) / u(t-1)"], optionsEn: ["u(t+0.5) - u(t-0.5)", "u(t) + u(t-1)", "u(t) * u(t-1)", "u(t) / u(t-1)"], correct: 0 },
             { questionAr: "مشتقة دالة الخطوة الواحدة (Step Function) هي:", questionEn: "Derivative of Step Function is:", optionsAr: ["النبضة (Impulse)", "الميل (Ramp)", "القطع المكافئ", "الساين"], optionsEn: ["Impulse", "Ramp", "Parabolic", "Sine"], correct: 0 },
             { questionAr: "ما هو المعامل المسؤول عن دالة الـ Cosine في متسلسلة فورير؟", questionEn: "Which coefficient is responsible for Cosine in Fourier Series?", optionsAr: ["an", "bn", "a0", "Cn"], optionsEn: ["an", "bn", "a0", "Cn"], correct: 0 },
-            { questionAr: "الدالة التي تمثل مفتاح التشغيل (Switch) في اللحظة صفر هي:", questionEn: "The function representing a Switch at time zero is:", optionsAr: ["دالة الخطوة", "دالة الميل", "دالة النبضة", "دالة الإشارة"], optionsEn: ["Step Function", "Ramp Function", "Impulse Function", "Signum Function"], correct: 0 }
+            { questionAr: "الدالة التي تمثل مفتاح التشغيل (Switch) في اللحظة صفر هي:", questionEn: "The function representing a Switch at time zero is:", optionsAr: ["دالة الخطوة", "دالة الميل", "دالة النبضة", "دالة الإشارة"], optionsEn: ["Step Function", "Ramp Function", "Impulse Function", "Signum Function"], correct: 0 },
+            { questionAr: "أي خاصية لدالة النبضة δ(t) تجعل شكلها نفسه سواء لليسار أو اليمين؟", questionEn: "Which property of Impulse Function δ(t) makes it symmetric?", optionsAr: ["التماثل δ(-t)=δ(t)", "التمدد الزمني", "الانتقاء", "الاشتقاق"], optionsEn: ["Symmetry δ(-t)=δ(t)", "Time Scaling", "Sampling", "Differentiation"], correct: 0 },
+            { questionAr: "تخيل شحن مكثف كهربائي ببطء، الجهد الذي يرتفع بشكل خطي يمثل أي دالة؟", questionEn: "Imagining a capacitor charging slowly, linear rising voltage represents:", optionsAr: ["دالة الخطوة", "دالة الميل (Ramp)", "دالة النبضة", "دالة جيبية"], optionsEn: ["Step Function", "Ramp Function", "Impulse Function", "Sinusoidal Function"], correct: 1 },
+            { questionAr: "في مثال السيارة التي تتسارع بانتظام، المسافة المقطوعة مع الزمن تمثل أي دالة؟", questionEn: "In the car acceleration example, the distance traveled represents:", optionsAr: ["دالة الخطوة", "دالة الميل", "القطع المكافئ (Parabolic)", "دالة الإشارة"], optionsEn: ["Step Function", "Ramp Function", "Parabolic Function", "Signum Function"], correct: 2 },
+            { questionAr: "ما هو الرمز الرياضي لخاصية المساحة الكلية لدالة النبضة؟", questionEn: "What is the mathematical symbol for the Total Area property of Impulse?", optionsAr: ["∫ δ(t)dt = 1", "δ(0) = 1", "δ(t) = t", "∫ δ(t)dt = 0"], optionsEn: ["∫ δ(t)dt = 1", "δ(0) = 1", "δ(t) = t", "∫ δ(t)dt = 0"], correct: 0 },
+            { questionAr: "دالة الإشارة Sgn(t) تستخدم عملياً في التمييز بين:", questionEn: "Practically, the Signum Function Sgn(t) is used to distinguish between:", optionsAr: ["اتجاه التيار", "تردد الصوت", "سعة الفولتية", "نوع الإشارة"], optionsEn: ["Current direction", "Voice frequency", "Voltage amplitude", "Signal type"], correct: 0 },
+            { questionAr: "أي دالة تستخدم لتوليد إشارات الاختبار في أنظمة الاتصالات التناظرية؟", questionEn: "Which function is used for test signal generation in Analog systems?", optionsAr: ["النبضة المستطيلة", "النبضة المثلثية (Triangular)", "دالة الخطوة", "الدالة الأسية"], optionsEn: ["Rectangular Pulse", "Triangular Pulse", "Step Function", "Exponential Function"], correct: 1 },
+            { questionAr: "ما هو تردد الموجة cos(5πt) الأساسي (To)؟", questionEn: "What is the fundamental period (To) of the wave cos(5πt)?", optionsAr: ["0.4", "0.2", "0.5", "1"], optionsEn: ["0.4", "0.2", "0.5", "1"], correct: 0 },
+            { questionAr: "في تحويل فورير للدالة الأسية، ماذا تمثل ألفا (α)؟", questionEn: "In the Fourier transform of an exponential function, what does alpha (α) represent?", optionsAr: ["معدل التناقص", "السعة العظمى", "التردد الزاوي", "زاوية الطور"], optionsEn: ["Decay rate", "Max Amplitude", "Angular frequency", "Phase angle"], correct: 0 },
+            { questionAr: "تحويل فورير للدالة e^(-at) يحل مشكلة في متسلسلة فورير وهي:", questionEn: "Fourier Transform for e^(-at) solves which Fourier Series problem?", optionsAr: ["التعامل مع الإشارات غير الدورية", "حساب السعة", "تبسيط الجمع", "حساب الـ DC"], optionsEn: ["Handling non-periodic signals", "Calculating amplitude", "Simplifying summation", "Calculating DC"], correct: 0 },
+            { questionAr: "متى تكون الإشارة الأسية المركبة (Complex Exponential) دورية؟", questionEn: "When is a Complex Exponential signal considered periodic?", optionsAr: ["عندما تحقق aTo = 2πK", "دائماً دورية", "إذا كانت حقيقية فقط", "عندما a = 0"], optionsEn: ["When aTo = 2πK", "Always periodic", "If only real", "When a = 0"], correct: 0 }
         ];
 
         function renderQuiz() {
             const container = document.getElementById('quiz-container');
             container.innerHTML = quizData.map((q, qIndex) => `
-                <div class="bg-zinc-900/40 border border-zinc-800 rounded-3xl p-6 md:p-8 transition-all hover:bg-zinc-900/60 shadow-lg animate-fade-in">
-                    <div class="flex items-start gap-4 mb-6">
-                        <span class="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-blue-600/20 text-blue-500 font-black rounded-xl border border-blue-500/20">${qIndex + 1}</span>
+                <div class="bg-zinc-900/40 border border-zinc-800 rounded-3xl p-5 md:p-8 transition-all hover:bg-zinc-900/60 shadow-lg animate-fade-in">
+                    <div class="flex items-start gap-3 md:gap-4 mb-6">
+                        <span class="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 flex items-center justify-center bg-blue-600/20 text-blue-500 font-black rounded-xl border border-blue-500/20 text-sm md:text-base">${qIndex + 1}</span>
                         <div class="w-full">
-                            <h3 class="text-lg md:text-xl font-bold text-white mb-2 leading-relaxed">${q.questionAr}</h3>
-                            <p class="english-text text-zinc-500 text-sm font-medium italic border-l-2 border-zinc-700 pl-4 py-1">${q.questionEn}</p>
+                            <h3 class="text-base md:text-xl font-bold text-white mb-2 leading-relaxed break-words">${q.questionAr}</h3>
+                            <p class="english-text text-zinc-500 text-[11px] md:text-sm font-medium italic border-l-2 border-zinc-700 pl-4 py-1 break-words">${q.questionEn}</p>
                         </div>
                     </div>
+                    
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                         ${q.optionsAr.map((opt, oIndex) => `
                             <div class="relative group">
-                                <input type="radio" name="q${qIndex}" id="q${qIndex}o${oIndex}" class="bubble-input hidden" value="${oIndex}">
+                                <input type="radio" name="q${qIndex}" id="q${qIndex}o${oIndex}" class="bubble-input hidden" value="${oIndex}" onchange="updateProgress()">
                                 <label for="q${qIndex}o${oIndex}" class="flex flex-col p-4 border border-zinc-800 rounded-2xl cursor-pointer hover:border-zinc-600 transition-all bg-zinc-950/50 group-hover:bg-zinc-900">
-                                    <span class="font-bold text-sm md:text-base mb-1 text-zinc-200">${opt}</span>
-                                    <span class="english-text text-[10px] md:text-xs text-zinc-500 font-semibold group-hover:text-zinc-400 transition-colors">${q.optionsEn[oIndex]}</span>
+                                    <span class="font-bold text-sm md:text-base mb-1 text-zinc-200 break-words">${opt}</span>
+                                    <span class="english-text text-[10px] md:text-xs text-zinc-500 font-semibold group-hover:text-zinc-400 transition-colors break-words">${q.optionsEn[oIndex]}</span>
                                 </label>
                             </div>
                         `).join('')}
                     </div>
                 </div>
             `).join('');
+        }
+
+        function updateProgress() {
+            const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+            document.getElementById('quiz-progress').innerText = `${answered}/${quizData.length}`;
         }
 
         function calculateScore() {
@@ -225,13 +238,15 @@
             const display = document.getElementById('score-display');
             const message = document.getElementById('result-message');
             const total = quizData.length;
+            
             display.innerText = `${score}/${total}`;
             modal.classList.remove('hidden');
+
             const perc = (score / total) * 100;
-            if (perc === 100) message.innerText = "أداء أسطوري! أنت الآن مستعد تماماً للمادة العلمية.\nLegendary performance! You're ready.";
-            else if (perc >= 80) message.innerText = "رائع جداً! مراجعة بسيطة للقوانين وستصل للعلامة الكاملة.\nGreat job! Almost perfect.";
-            else if (perc >= 50) message.innerText = "جيد، ولكن المادة تتطلب دقة أكبر في حفظ القوانين.\nGood, but accuracy is key in this subject.";
-            else message.innerText = "لا تحزن، يمكنك مراجعة الملخص والمحاولة مرة أخرى.\nDon't worry, review the summary and try again.";
+            if (perc === 100) message.innerText = "أداء أسطوري! أنت مستعد تماماً للمادة العلمية.\nLegendary performance! You're ready.";
+            else if (perc >= 80) message.innerText = "رائع جداً! مراجعة بسيطة وستصل للعلامة الكاملة.\nGreat job! Almost perfect.";
+            else if (perc >= 50) message.innerText = "جيد، ولكن المادة تتطلب دقة أكبر في القوانين.\nGood, but accuracy is key here.";
+            else message.innerText = "لا تحزن، راجع الملخص وحاول مرة أخرى.\nDon't worry, review and try again.";
         }
 
         window.onload = renderQuiz;
