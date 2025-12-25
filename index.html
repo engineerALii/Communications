@@ -138,8 +138,8 @@
                 </div>
             </div>
 
-            <div id="comments-list" class="space-y-4">
-                <div class="text-center text-zinc-500 py-8 italic">جاري تحميل التعليقات...</div>
+            <div id="comments-list" class="space-y-4 text-center">
+                <div class="text-zinc-500 py-8 italic">جاري الاتصال بقاعدة البيانات...</div>
             </div>
         </div>
     </main>
@@ -161,8 +161,9 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, collection, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, collection, onSnapshot, addDoc, serverTimestamp, query, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        // Global Platform Config
         const firebaseConfig = JSON.parse(__firebase_config);
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'communications-quiz-ali';
 
@@ -170,9 +171,8 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        let currentUser = null;
+        let user = null;
 
-        // Toast Notification System
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -182,7 +182,8 @@
             setTimeout(() => toast.remove(), 4000);
         }
 
-        const initAuth = async () => {
+        // --- Rule 3: Auth First ---
+        const init = async () => {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
@@ -190,125 +191,115 @@
                     await signInAnonymously(auth);
                 }
             } catch (err) {
-                console.error("Auth failed:", err);
-                showToast("فشل الاتصال بالخادم. تحقق من الإنترنت.", "error");
+                console.error("Auth Error:", err);
+                document.getElementById('comments-list').innerHTML = `<div class="text-red-500 py-8 italic underline">فشل تسجيل الدخول. يرجى إعادة تحميل الصفحة.</div>`;
             }
         };
 
-        onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            if (user) {
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            if (u) {
                 setupStats();
                 setupComments();
             }
         });
 
+        // --- Rule 1: Public Data Path ---
         const setupStats = async () => {
-            if (!currentUser) return;
-            const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'global');
+            if (!user) return;
+            const statsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'global');
             try {
-                const snap = await getDoc(statsDocRef);
+                const snap = await getDoc(statsDoc);
                 if (!snap.exists()) {
-                    await setDoc(statsDocRef, { visitors: 1 });
+                    await setDoc(statsDoc, { visitors: 1 });
                 } else {
-                    await updateDoc(statsDocRef, { visitors: increment(1) });
+                    await updateDoc(statsDoc, { visitors: increment(1) });
                 }
-                
-                onSnapshot(statsDocRef, (docSnap) => {
-                    if (docSnap.exists()) {
-                        document.getElementById('visitor-count').innerText = (docSnap.data().visitors || 0).toLocaleString();
-                    }
-                }, (err) => {
-                    console.error("Stats Snap Error:", err);
-                });
-            } catch (e) {
-                console.error("Stats Error:", e);
-            }
+                onSnapshot(statsDoc, (s) => {
+                    if (s.exists()) document.getElementById('visitor-count').innerText = (s.data().visitors || 0).toLocaleString();
+                }, (e) => console.error(e));
+            } catch (e) { console.error(e); }
         };
 
         const setupComments = () => {
-            if (!currentUser) return;
-            const commentsCollRef = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
+            if (!user) return;
+            const commsColl = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
             
-            onSnapshot(commentsCollRef, (snapshot) => {
+            // Note: Not using orderBy() in query to avoid index requirement errors (Rule 2)
+            onSnapshot(commsColl, (snap) => {
                 const list = document.getElementById('comments-list');
                 const comments = [];
-                snapshot.forEach(docSnap => {
-                    comments.push({ id: docSnap.id, ...docSnap.data() });
-                });
+                snap.forEach(d => comments.push({ id: d.id, ...d.data() }));
                 
-                // Sorting in memory by timestamp (newest first)
+                // Sorting manually in memory (Rule 2)
                 comments.sort((a, b) => {
-                    const timeA = a.timestamp?.seconds || Date.now() / 1000;
-                    const timeB = b.timestamp?.seconds || Date.now() / 1000;
-                    return timeB - timeA;
+                    const tA = a.timestamp?.seconds || (Date.now() / 1000);
+                    const tB = b.timestamp?.seconds || (Date.now() / 1000);
+                    return tB - tA;
                 });
 
                 if (comments.length === 0) {
-                    list.innerHTML = '<div class="text-center text-zinc-600 py-8 italic">لا توجد تعليقات بعد. كن أول من يعلق!</div>';
+                    list.innerHTML = '<div class="text-zinc-500 py-8 italic">لا توجد تعليقات حتى الآن. كن أول من يترك بصمة!</div>';
                     return;
                 }
 
                 list.innerHTML = comments.map(c => `
-                    <div class="bg-zinc-900/50 border border-zinc-800 p-5 rounded-2xl animate-fade-in">
+                    <div class="bg-zinc-900/50 border border-zinc-800 p-5 rounded-2xl animate-fade-in text-right">
                         <div class="flex justify-between items-center mb-2">
                             <span class="font-bold text-blue-400">${c.name || 'طالب مجهول'}</span>
                             <span class="text-[10px] text-zinc-600">
-                                ${c.timestamp ? new Date(c.timestamp.seconds * 1000).toLocaleDateString('ar-EG') : 'جاري الرفع...'}
+                                ${c.timestamp ? new Date(c.timestamp.seconds * 1000).toLocaleDateString('ar-EG') : 'الآن'}
                             </span>
                         </div>
                         <p class="text-zinc-300 text-sm leading-relaxed">${c.text}</p>
                     </div>
                 `).join('');
             }, (err) => {
-                console.error("Comments Snap Error:", err);
-                showToast("حدث خطأ أثناء تحميل التعليقات.", "error");
+                console.error("Comments Snapshot Error:", err);
+                document.getElementById('comments-list').innerHTML = `<div class="text-zinc-600 py-8 italic underline">خطأ أثناء تحميل التعليقات. جرب لاحقاً.</div>`;
             });
         };
 
         document.getElementById('post-btn').addEventListener('click', async (e) => {
-            if (!currentUser) {
-                showToast("يرجى الانتظار لحين اكتمال تسجيل الدخول...", "error");
+            if (!user) {
+                showToast("يرجى الانتظار...", "error");
                 return;
             }
             const btn = e.target;
-            const nameInput = document.getElementById('comment-name');
-            const textInput = document.getElementById('comment-text');
-            const name = nameInput.value.trim();
-            const text = textInput.value.trim();
+            const nameIn = document.getElementById('comment-name');
+            const textIn = document.getElementById('comment-text');
+            const name = nameIn.value.trim();
+            const text = textIn.value.trim();
             
-            if (!text) {
-                showToast("يرجى كتابة نص التعليق أولاً.", "error");
-                return;
-            }
+            if (!text) return;
 
             btn.disabled = true;
-            btn.innerText = "جاري الإرسال...";
+            btn.innerText = "جاري الحفظ...";
 
             try {
-                const commentsCollRef = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
-                await addDoc(commentsCollRef, {
+                const commsColl = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
+                await addDoc(commsColl, {
                     name: name || 'طالب مجهول',
                     text: text,
                     timestamp: serverTimestamp()
                 });
-                textInput.value = '';
-                nameInput.value = '';
-                showToast("تم إضافة تعليقك بنجاح.");
+                textIn.value = '';
+                nameIn.value = '';
+                showToast("تم إرسال تعليقك!");
             } catch (e) {
                 console.error("Post Error:", e);
-                showToast("فشل إرسال التعليق. حاول مجدداً.", "error");
+                showToast("حدث خطأ أثناء الإرسال.", "error");
             } finally {
                 btn.disabled = false;
                 btn.innerText = "ارسال التعليق";
             }
         });
 
-        initAuth();
+        init();
     </script>
 
     <script>
-        // Quiz Data
+        // Quiz Questions Data (Reference Ali's content)
         const quizData = [
             { questionAr: "ما هو التعريف الرياضي لدالة الميل (Unit Ramp Function)؟", questionEn: "What is the mathematical definition of the Unit Ramp Function r(t)?", optionsAr: ["t عندما t >= 0", "1 عندما t >= 0", "t^2/2 عندما t >= 0", "0 دائماً"], optionsEn: ["t for t >= 0", "1 for t >= 0", "t^2/2 for t >= 0", "Always 0"], correct: 0 },
             { questionAr: "أي قانون يربط دالة النبضة (Impulse) بدالة الخطوة (Step)؟", questionEn: "Which formula relates the Impulse function to the Step function?", optionsAr: ["δ(t) = du(t)/dt", "δ(t) = ∫ u(t) dt", "δ(t) = u(t)^2", "δ(t) = r(t) + u(t)"], optionsEn: ["δ(t) = du(t)/dt", "δ(t) = ∫ u(t) dt", "δ(t) = u(t)^2", "δ(t) = r(t) + u(t)"], correct: 0 },
@@ -343,7 +334,6 @@
                             <p class="english-text text-zinc-500 text-sm font-medium italic border-l-2 border-zinc-700 pl-4 py-1">${q.questionEn}</p>
                         </div>
                     </div>
-                    
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                         ${q.optionsAr.map((opt, oIndex) => `
                             <div class="relative group">
@@ -373,10 +363,8 @@
             const display = document.getElementById('score-display');
             const message = document.getElementById('result-message');
             const total = quizData.length;
-            
             display.innerText = `${score}/${total}`;
             modal.classList.remove('hidden');
-
             const perc = (score / total) * 100;
             if (perc === 100) message.innerText = "أداء أسطوري! أنت الآن مستعد تماماً للمادة العلمية.\nLegendary performance! You're ready.";
             else if (perc >= 80) message.innerText = "رائع جداً! مراجعة بسيطة للقوانين وستصل للعلامة الكاملة.\nGreat job! Almost perfect.";
