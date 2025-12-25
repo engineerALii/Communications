@@ -62,16 +62,24 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
     </style>
 </head>
 <body class="min-h-screen">
+
+    <div id="toast-container"></div>
 
     <!-- Navbar -->
     <nav class="sticky top-0 z-50 glass-effect border-b border-zinc-800 px-4 py-3">
         <div class="max-w-6xl mx-auto flex justify-between items-center">
             <div class="flex items-center gap-3">
                 <div class="bg-blue-600 p-1.5 rounded-lg shadow-lg shadow-blue-500/20">
-                    <!-- استبدال أيقونة الـ SVG بصورة الموقع الرسمية -->
                     <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Logo" class="w-7 h-7">
                 </div>
                 <div>
@@ -126,7 +134,7 @@
                 <div class="space-y-4">
                     <input type="text" id="comment-name" placeholder="الاسم (اختياري)" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-white">
                     <textarea id="comment-text" placeholder="اكتب تعليقك هنا..." rows="3" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-white"></textarea>
-                    <button id="post-btn" class="bg-zinc-100 text-zinc-900 font-bold px-8 py-3 rounded-xl hover:bg-white transition-all">ارسال التعليق</button>
+                    <button id="post-btn" class="bg-zinc-100 text-zinc-900 font-bold px-8 py-3 rounded-xl hover:bg-white transition-all disabled:opacity-50 disabled:cursor-not-allowed">ارسال التعليق</button>
                 </div>
             </div>
 
@@ -164,6 +172,16 @@
 
         let currentUser = null;
 
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `mb-2 px-6 py-3 rounded-xl font-bold text-white shadow-lg animate-fade-in ${type === 'error' ? 'bg-red-600' : 'bg-green-600'}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
         const initAuth = async () => {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -173,6 +191,7 @@
                 }
             } catch (err) {
                 console.error("Auth failed:", err);
+                showToast("فشل الاتصال بالخادم. تحقق من الإنترنت.", "error");
             }
         };
 
@@ -199,6 +218,8 @@
                     if (docSnap.exists()) {
                         document.getElementById('visitor-count').innerText = (docSnap.data().visitors || 0).toLocaleString();
                     }
+                }, (err) => {
+                    console.error("Stats Snap Error:", err);
                 });
             } catch (e) {
                 console.error("Stats Error:", e);
@@ -212,9 +233,16 @@
             onSnapshot(commentsCollRef, (snapshot) => {
                 const list = document.getElementById('comments-list');
                 const comments = [];
-                snapshot.forEach(docSnap => comments.push({ id: docSnap.id, ...docSnap.data() }));
+                snapshot.forEach(docSnap => {
+                    comments.push({ id: docSnap.id, ...docSnap.data() });
+                });
                 
-                comments.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+                // Sorting in memory by timestamp (newest first)
+                comments.sort((a, b) => {
+                    const timeA = a.timestamp?.seconds || Date.now() / 1000;
+                    const timeB = b.timestamp?.seconds || Date.now() / 1000;
+                    return timeB - timeA;
+                });
 
                 if (comments.length === 0) {
                     list.innerHTML = '<div class="text-center text-zinc-600 py-8 italic">لا توجد تعليقات بعد. كن أول من يعلق!</div>';
@@ -225,22 +253,37 @@
                     <div class="bg-zinc-900/50 border border-zinc-800 p-5 rounded-2xl animate-fade-in">
                         <div class="flex justify-between items-center mb-2">
                             <span class="font-bold text-blue-400">${c.name || 'طالب مجهول'}</span>
-                            <span class="text-[10px] text-zinc-600">${c.timestamp ? new Date(c.timestamp.seconds * 1000).toLocaleDateString('ar-EG') : 'الآن'}</span>
+                            <span class="text-[10px] text-zinc-600">
+                                ${c.timestamp ? new Date(c.timestamp.seconds * 1000).toLocaleDateString('ar-EG') : 'جاري الرفع...'}
+                            </span>
                         </div>
                         <p class="text-zinc-300 text-sm leading-relaxed">${c.text}</p>
                     </div>
                 `).join('');
+            }, (err) => {
+                console.error("Comments Snap Error:", err);
+                showToast("حدث خطأ أثناء تحميل التعليقات.", "error");
             });
         };
 
-        document.getElementById('post-btn').addEventListener('click', async () => {
-            if (!currentUser) return;
+        document.getElementById('post-btn').addEventListener('click', async (e) => {
+            if (!currentUser) {
+                showToast("يرجى الانتظار لحين اكتمال تسجيل الدخول...", "error");
+                return;
+            }
+            const btn = e.target;
             const nameInput = document.getElementById('comment-name');
             const textInput = document.getElementById('comment-text');
             const name = nameInput.value.trim();
             const text = textInput.value.trim();
             
-            if (!text) return;
+            if (!text) {
+                showToast("يرجى كتابة نص التعليق أولاً.", "error");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "جاري الإرسال...";
 
             try {
                 const commentsCollRef = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
@@ -251,8 +294,13 @@
                 });
                 textInput.value = '';
                 nameInput.value = '';
+                showToast("تم إضافة تعليقك بنجاح.");
             } catch (e) {
                 console.error("Post Error:", e);
+                showToast("فشل إرسال التعليق. حاول مجدداً.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "ارسال التعليق";
             }
         });
 
