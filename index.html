@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كويز الاتصالات - علي عبدمسلم مهدي</title>
+    
+    <!-- الأيقونات والروابط الخاصة بالمنصات المختلفة -->
+    <link rel="icon" type="image/png" sizes="32x32" href="https://cdn-icons-png.flaticon.com/512/1085/1085004.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://cdn-icons-png.flaticon.com/512/1085/1085004.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="https://cdn-icons-png.flaticon.com/512/1085/1085004.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="https://cdn-icons-png.flaticon.com/512/1085/1085004.png">
+    
+    <!-- أيقونات iOS (iPhone/iPad) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="https://cdn-icons-png.flaticon.com/512/1085/1085004.png">
+    
+    <!-- أيقونات Windows -->
+    <meta name="msapplication-TileImage" content="https://cdn-icons-png.flaticon.com/512/1085/1085004.png">
+    <meta name="msapplication-TileColor" content="#09090b">
+    
+    <!-- أيقونات Safari Pinned Tab -->
+    <link rel="mask-icon" href="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" color="#3b82f6">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --bg-dark: #09090b;
+            --card-dark: #18181b;
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f4f4f5;
+        }
+        .english-text {
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+            text-align: left;
+        }
+        .bubble-input:checked + label {
+            background-color: var(--primary);
+            border-color: #60a5fa;
+            color: white;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+        .glass-effect {
+            background: rgba(24, 24, 27, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Hide scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 glass-effect border-b border-zinc-800 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-1.5 rounded-lg shadow-lg shadow-blue-500/20">
+                    <!-- استبدال أيقونة الـ SVG بصورة الموقع الرسمية -->
+                    <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Logo" class="w-7 h-7">
+                </div>
+                <div>
+                    <h1 class="font-black text-lg leading-none">كويز الاتصالات</h1>
+                    <span class="text-[10px] text-zinc-400">Dr. Mohammed A Hayil</span>
+                </div>
+            </div>
+            <div class="text-left">
+                <div id="visitor-count" class="text-blue-400 font-bold text-sm">0</div>
+                <div class="text-[10px] text-zinc-500 uppercase tracking-widest">Visitors</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Attribution -->
+    <section class="max-w-4xl mx-auto px-4 pt-12 pb-8 text-center">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold mb-6">
+            مطور الموقع والفكرة: الطالب علي عبدمسلم مهدي
+        </div>
+        <div class="mb-6 flex justify-center">
+             <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Main Icon" class="w-20 h-20 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+        </div>
+        <h2 class="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">
+            أساسيات هندسة الاتصالات
+        </h2>
+        <p class="text-zinc-400 max-w-2xl mx-auto text-sm md:text-base">
+            اختبار تفاعلي شامل مبني على محاضرات الدكتور محمد عبدالجبار. اختبر معلوماتك في أنواع الإشارات، متسلسلة فورير، وقوانين الطاقة.
+        </p>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 pb-20">
+        <!-- Quiz App -->
+        <div id="quiz-container" class="space-y-8">
+            <!-- Questions injected here -->
+        </div>
+
+        <div class="mt-12 flex flex-col items-center">
+            <button id="submit-btn" onclick="calculateScore()" class="w-full md:w-auto bg-blue-600 hover:bg-blue-500 text-white font-black py-5 px-16 rounded-2xl shadow-2xl shadow-blue-900/20 transition-all hover:scale-[1.02] active:scale-95 text-xl">
+                إنهاء الاختبار وعرض النتيجة
+            </button>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="mt-24 pt-12 border-t border-zinc-800">
+            <h3 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                تعليقات الطلاب
+            </h3>
+            
+            <div class="bg-zinc-900 rounded-2xl p-6 border border-zinc-800 mb-8">
+                <div class="space-y-4">
+                    <input type="text" id="comment-name" placeholder="الاسم (اختياري)" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-white">
+                    <textarea id="comment-text" placeholder="اكتب تعليقك هنا..." rows="3" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-white"></textarea>
+                    <button id="post-btn" class="bg-zinc-100 text-zinc-900 font-bold px-8 py-3 rounded-xl hover:bg-white transition-all">ارسال التعليق</button>
+                </div>
+            </div>
+
+            <div id="comments-list" class="space-y-4">
+                <div class="text-center text-zinc-500 py-8 italic">جاري تحميل التعليقات...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Result Modal -->
+    <div id="result-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl">
+            <div class="w-20 h-20 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <img src="https://cdn-icons-png.flaticon.com/512/1085/1085004.png" alt="Success Icon" class="w-12 h-12">
+            </div>
+            <h2 class="text-2xl font-bold mb-2">نتيجتك النهائية</h2>
+            <div class="text-7xl font-black text-white mb-6" id="score-display">0/20</div>
+            <p id="result-message" class="text-zinc-400 mb-8 leading-relaxed"></p>
+            <button onclick="location.reload()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-500">إعادة المحاولة</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, collection, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'communications-quiz-ali';
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Auth failed:", err);
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                setupStats();
+                setupComments();
+            }
+        });
+
+        const setupStats = async () => {
+            if (!currentUser) return;
+            const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'global');
+            try {
+                const snap = await getDoc(statsDocRef);
+                if (!snap.exists()) {
+                    await setDoc(statsDocRef, { visitors: 1 });
+                } else {
+                    await updateDoc(statsDocRef, { visitors: increment(1) });
+                }
+                
+                onSnapshot(statsDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        document.getElementById('visitor-count').innerText = (docSnap.data().visitors || 0).toLocaleString();
+                    }
+                });
+            } catch (e) {
+                console.error("Stats Error:", e);
+            }
+        };
+
+        const setupComments = () => {
+            if (!currentUser) return;
+            const commentsCollRef = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
+            
+            onSnapshot(commentsCollRef, (snapshot) => {
+                const list = document.getElementById('comments-list');
+                const comments = [];
+                snapshot.forEach(docSnap => comments.push({ id: docSnap.id, ...docSnap.data() }));
+                
+                comments.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+
+                if (comments.length === 0) {
+                    list.innerHTML = '<div class="text-center text-zinc-600 py-8 italic">لا توجد تعليقات بعد. كن أول من يعلق!</div>';
+                    return;
+                }
+
+                list.innerHTML = comments.map(c => `
+                    <div class="bg-zinc-900/50 border border-zinc-800 p-5 rounded-2xl animate-fade-in">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-blue-400">${c.name || 'طالب مجهول'}</span>
+                            <span class="text-[10px] text-zinc-600">${c.timestamp ? new Date(c.timestamp.seconds * 1000).toLocaleDateString('ar-EG') : 'الآن'}</span>
+                        </div>
+                        <p class="text-zinc-300 text-sm leading-relaxed">${c.text}</p>
+                    </div>
+                `).join('');
+            });
+        };
+
+        document.getElementById('post-btn').addEventListener('click', async () => {
+            if (!currentUser) return;
+            const nameInput = document.getElementById('comment-name');
+            const textInput = document.getElementById('comment-text');
+            const name = nameInput.value.trim();
+            const text = textInput.value.trim();
+            
+            if (!text) return;
+
+            try {
+                const commentsCollRef = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
+                await addDoc(commentsCollRef, {
+                    name: name || 'طالب مجهول',
+                    text: text,
+                    timestamp: serverTimestamp()
+                });
+                textInput.value = '';
+                nameInput.value = '';
+            } catch (e) {
+                console.error("Post Error:", e);
+            }
+        });
+
+        initAuth();
+    </script>
+
+    <script>
+        // Quiz Data
+        const quizData = [
+            { questionAr: "ما هو التعريف الرياضي لدالة الميل (Unit Ramp Function)؟", questionEn: "What is the mathematical definition of the Unit Ramp Function r(t)?", optionsAr: ["t عندما t >= 0", "1 عندما t >= 0", "t^2/2 عندما t >= 0", "0 دائماً"], optionsEn: ["t for t >= 0", "1 for t >= 0", "t^2/2 for t >= 0", "Always 0"], correct: 0 },
+            { questionAr: "أي قانون يربط دالة النبضة (Impulse) بدالة الخطوة (Step)؟", questionEn: "Which formula relates the Impulse function to the Step function?", optionsAr: ["δ(t) = du(t)/dt", "δ(t) = ∫ u(t) dt", "δ(t) = u(t)^2", "δ(t) = r(t) + u(t)"], optionsEn: ["δ(t) = du(t)/dt", "δ(t) = ∫ u(t) dt", "δ(t) = u(t)^2", "δ(t) = r(t) + u(t)"], correct: 0 },
+            { questionAr: "ما هو ناتج ضرب دالة النبضة بالزمن t δ(t)؟", questionEn: "What is the result of multiplying the impulse function by time t δ(t)?", optionsAr: ["1", "t", "0", "δ(t)"], optionsEn: ["1", "t", "0", "δ(t)"], correct: 2 },
+            { questionAr: "تُعرف دالة القطع المكافئ (Unit Parabolic Function) رياضياً بـ:", questionEn: "The Unit Parabolic Function P(t) is defined as:", optionsAr: ["t", "t^2", "t^2 / 2", "√t"], optionsEn: ["t", "t^2", "t^2 / 2", "√t"], correct: 2 },
+            { questionAr: "عند تغيير مقياس الزمن في دالة النبضة δ(at)، ما هو القانون الصحيح؟", questionEn: "For time scaling of the impulse function δ(at), what is the correct law?", optionsAr: ["a δ(t)", "δ(t) / |a|", "|a| δ(t)", "δ(t/a)"], optionsEn: ["a δ(t)", "δ(t) / |a|", "|a| δ(t)", "δ(t/a)"], correct: 1 },
+            { questionAr: "ما هو قانون حساب الطاقة (Energy) للإشارة x(t)؟", questionEn: "What is the formula for calculating the Energy (E) of a signal x(t)?", optionsAr: ["∫ x(t) dt", "∫ |x(t)|^2 dt", "lim (1/T) ∫ x(t) dt", "d/dt |x(t)|"], optionsEn: ["∫ x(t) dt", "∫ |x(t)|^2 dt", "lim (1/T) ∫ x(t) dt", "d/dt |x(t)|"], correct: 1 },
+            { questionAr: "الإشارة التي تستمر إلى ما لا نهاية بقدرة ثابتة تسمى:", questionEn: "A signal that continues to infinity with constant power is called:", optionsAr: ["إشارة طاقة", "إشارة قدرة", "إشارة عشوائية", "إشارة محدودة"], optionsEn: ["Energy Signal", "Power Signal", "Random Signal", "Deterministic Signal"], correct: 1 },
+            { questionAr: "صيغة أويلر (Euler's Formula) التي تربط الدوال الأسية بالجيبية هي:", questionEn: "Euler's Formula relating exponential to sinusoidal functions is:", optionsAr: ["e^jθ = cosθ + j sinθ", "e^jθ = cosθ - j sinθ", "e^jθ = sinθ + j cosθ", "e^jθ = cos(θ+j)"], optionsEn: ["e^jθ = cosθ + j sinθ", "e^jθ = cosθ - j sinθ", "e^jθ = sinθ + j cosθ", "e^jθ = cos(θ+j)"], correct: 0 },
+            { questionAr: "ما هو قانون التردد الزاوي (Angular Frequency) بدلالة الزمن الدوري T؟", questionEn: "What is the formula for Angular Frequency (ω) in terms of Period (T)?", optionsAr: ["ω = T / 2π", "ω = 2π / T", "ω = 2π * T", "ω = 1 / T"], optionsEn: ["ω = T / 2π", "ω = 2π / T", "ω = 2π * T", "ω = 1 / T"], correct: 1 },
+            { questionAr: "تعتبر إشارة الصوت البشري مثالاً على الإشارات:", questionEn: "Human speech signal is an example of:", optionsAr: ["الحتمية", "العشوائية", "الدورية", "الزوجية"], optionsEn: ["Deterministic", "Random", "Periodic", "Even"], correct: 1 },
+            { questionAr: "في متسلسلة فورير، ماذا يمثل المعامل a0؟", questionEn: "In Fourier Series, what does the coefficient a0 represent?", optionsAr: ["مركبة الـ DC", "تردد الموجة", "قوة الساين", "زاوية الطور"], optionsEn: ["DC Component", "Frequency", "Sine power", "Phase"], correct: 0 },
+            { questionAr: "إذا كانت الدالة فردية (Odd Function)، فإن معاملات فورير تكون:", questionEn: "If the function is Odd, the Fourier coefficients will be:", optionsAr: ["an = 0", "bn = 0", "a0 = 1", "جميعها أصفار"], optionsEn: ["an = 0", "bn = 0", "a0 = 1", "All zero"], correct: 0 },
+            { questionAr: "القانون الأساسي لتحويل فورير X(ω) هو:", questionEn: "The fundamental formula for Fourier Transform X(ω) is:", optionsAr: ["∫ x(t) e^(-jωt) dt", "∫ x(t) e^(jωt) dt", "∫ x(t) cos(ωt) dt", "Σ x(n)"], optionsEn: ["∫ x(t) e^(-jωt) dt", "∫ x(t) e^(jωt) dt", "∫ x(t) cos(ωt) dt", "Σ x(n)"], correct: 0 },
+            { questionAr: "لحساب مقدار الإشارة (Magnitude) من تحويل فورير نستخدم:", questionEn: "To calculate Magnitude |X(ω)|, we use:", optionsAr: ["√(Real^2 + Imag^2)", "Real + Imag", "Imag / Real", "√(Real + Imag)"], optionsEn: ["√(Real^2 + Imag^2)", "Real + Imag", "Imag / Real", "√(Real + Imag)"], correct: 0 },
+            { questionAr: "قانون حساب زاوية الطور (Phase Angle) φ(ω) هو:", questionEn: "The formula for Phase Angle φ(ω) is:", optionsAr: ["tan^-1 (Imag / Real)", "sin^-1 (Real)", "cos^-1 (Imag)", "tan (Real)"], optionsEn: ["tan^-1 (Imag / Real)", "sin^-1 (Real)", "cos^-1 (Imag)", "tan (Real)"], correct: 0 },
+            { questionAr: "ما هو تحويل فورير للدالة الأسية e^(-at) u(t)؟", questionEn: "What is the Fourier Transform of e^(-at) u(t)?", optionsAr: ["1 / (a + jω)", "1 / (a - jω)", "a / (a^2 + ω^2)", "jω / a"], optionsEn: ["1 / (a + jω)", "1 / (a - jω)", "a / (a^2 + ω^2)", "jω / a"], correct: 0 },
+            { questionAr: "دالة النبضة المستطيلة يمكن التعبير عنها كـ:", questionEn: "The Rectangular Pulse can be expressed as:", optionsAr: ["u(t+0.5) - u(t-0.5)", "u(t) + u(t-1)", "u(t) * u(t-1)", "u(t) / u(t-1)"], optionsEn: ["u(t+0.5) - u(t-0.5)", "u(t) + u(t-1)", "u(t) * u(t-1)", "u(t) / u(t-1)"], correct: 0 },
+            { questionAr: "مشتقة دالة الخطوة الواحدة (Step Function) هي:", questionEn: "Derivative of Step Function is:", optionsAr: ["النبضة (Impulse)", "الميل (Ramp)", "القطع المكافئ", "الساين"], optionsEn: ["Impulse", "Ramp", "Parabolic", "Sine"], correct: 0 },
+            { questionAr: "ما هو المعامل المسؤول عن دالة الـ Cosine في متسلسلة فورير؟", questionEn: "Which coefficient is responsible for Cosine in Fourier Series?", optionsAr: ["an", "bn", "a0", "Cn"], optionsEn: ["an", "bn", "a0", "Cn"], correct: 0 },
+            { questionAr: "الدالة التي تمثل مفتاح التشغيل (Switch) في اللحظة صفر هي:", questionEn: "The function representing a Switch at time zero is:", optionsAr: ["دالة الخطوة", "دالة الميل", "دالة النبضة", "دالة الإشارة"], optionsEn: ["Step Function", "Ramp Function", "Impulse Function", "Signum Function"], correct: 0 }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizData.map((q, qIndex) => `
+                <div class="bg-zinc-900/40 border border-zinc-800 rounded-3xl p-6 md:p-8 transition-all hover:bg-zinc-900/60 shadow-lg">
+                    <div class="flex items-start gap-4 mb-6">
+                        <span class="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-blue-600/20 text-blue-500 font-black rounded-xl border border-blue-500/20">${qIndex + 1}</span>
+                        <div class="w-full">
+                            <h3 class="text-lg md:text-xl font-bold text-white mb-2 leading-relaxed">${q.questionAr}</h3>
+                            <p class="english-text text-zinc-500 text-sm font-medium italic border-l-2 border-zinc-700 pl-4 py-1">${q.questionEn}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+                        ${q.optionsAr.map((opt, oIndex) => `
+                            <div class="relative group">
+                                <input type="radio" name="q${qIndex}" id="q${qIndex}o${oIndex}" class="bubble-input hidden" value="${oIndex}">
+                                <label for="q${qIndex}o${oIndex}" class="flex flex-col p-4 border border-zinc-800 rounded-2xl cursor-pointer hover:border-zinc-600 transition-all bg-zinc-950/50 group-hover:bg-zinc-900">
+                                    <span class="font-bold text-sm md:text-base mb-1 text-zinc-200">${opt}</span>
+                                    <span class="english-text text-[10px] md:text-xs text-zinc-500 font-semibold group-hover:text-zinc-400 transition-colors">${q.optionsEn[oIndex]}</span>
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function calculateScore() {
+            let score = 0;
+            quizData.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected && parseInt(selected.value) === q.correct) score++;
+            });
+            displayResult(score);
+        }
+
+        function displayResult(score) {
+            const modal = document.getElementById('result-modal');
+            const display = document.getElementById('score-display');
+            const message = document.getElementById('result-message');
+            const total = quizData.length;
+            
+            display.innerText = `${score}/${total}`;
+            modal.classList.remove('hidden');
+
+            const perc = (score / total) * 100;
+            if (perc === 100) message.innerText = "أداء أسطوري! أنت الآن مستعد تماماً للمادة العلمية.\nLegendary performance! You're ready.";
+            else if (perc >= 80) message.innerText = "رائع جداً! مراجعة بسيطة للقوانين وستصل للعلامة الكاملة.\nGreat job! Almost perfect.";
+            else if (perc >= 50) message.innerText = "جيد، ولكن المادة تتطلب دقة أكبر في حفظ القوانين.\nGood, but accuracy is key in this subject.";
+            else message.innerText = "لا تحزن، يمكنك مراجعة الملخص والمحاولة مرة أخرى.\nDon't worry, review the summary and try again.";
+        }
+
+        window.onload = renderQuiz;
+    </script>
+</body>
+</html>
